@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5f8b'/%3E%3Cpath d='M9 11h14v9H9z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M13 23h6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f2ee; --panel:#fff; --ink:#1d2127; --mute:#6b7079; --line:#e5e1d9; --soft:#faf8f4;
+    --accent:#1f5f8b; --accent-ink:#fff; --ok:#2e7d4f; --warn:#b7791f; --bad:#b42318; --off:#9aa0a8;
+    --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#14171b; --panel:#1c2026; --ink:#e7e9ec; --mute:#9aa1ab; --line:#2b3038; --soft:#21262d;
+      --accent:#5aa2d6; --accent-ink:#0d1117; --ok:#4fb67c; --warn:#d9a441; --bad:#ef6b5e; --off:#6b727c; --shadow:none; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+  button,input,textarea{font:inherit;color:inherit}
+  .hidden{display:none!important}
+  a{color:var(--accent)}
+
+  /* вход */
+  .login{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .login .card{width:100%;max-width:380px;padding:28px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:18px}
+  .logo{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:700}
+  .login p.sub{color:var(--mute);margin:6px 0 20px}
+  label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+  input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);outline:none}
+  input:focus,textarea:focus{border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-decoration:none;color:var(--ink)}
+  .btn:hover{border-color:var(--mute)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .btn.block{width:100%;margin-top:18px}
+  .btn.small{padding:5px 10px;font-size:13px}
+  .msg{margin-top:12px;font-size:14px;min-height:1.2em}
+  .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-size:13px;margin-top:12px}
+
+  /* приложение */
+  header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+  .top .sp{flex:1}
+  .who{color:var(--mute);font-size:13px}
+  main{max-width:1200px;margin:0 auto;padding:20px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+  .stat{padding:14px 16px}
+  .stat .n{font-size:26px;font-weight:650;line-height:1.1}
+  .stat .l{color:var(--mute);font-size:13px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .toolbar input{max-width:280px;background:var(--panel)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13px}
+  .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .dev{padding:16px;cursor:pointer;transition:border-color .15s,transform .15s;text-align:left;width:100%}
+  .dev:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .dev .h{display:flex;align-items:center;gap:8px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--off);flex:none}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+  .dev .name{font-weight:650}
+  .dev .title{color:var(--mute);font-size:13px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+  .dev .meta{color:var(--mute);font-size:13px;margin-top:6px;min-height:1.5em}
+  .bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;background:var(--ok)}
+  .bar i.warn{background:var(--warn)} .bar i.bad{background:var(--bad)}
+  .barl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+  .badge.warn{color:var(--warn)} .badge.bad{color:var(--bad)} .badge.ok{color:var(--ok)}
+  .empty{color:var(--mute);padding:40px;text-align:center}
+
+  /* карточка устройства */
+  .drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:10}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);z-index:11;overflow:auto;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.12)}
+  .drawer .hd{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;gap:10px;z-index:1}
+  .drawer .hd h2{margin:0;font-size:20px}
+  .drawer .bd{padding:20px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  h3{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:22px 0 8px}
+  table.kv{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  table.kv td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.kv tr:last-child td{border-bottom:0}
+  table.kv td:first-child{color:var(--mute);width:38%}
+  .list{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  .list .it{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px}
+  .list .it:last-child{border-bottom:0}
+  .list .t{color:var(--mute);font-size:12px;white-space:nowrap;min-width:92px}
+  .list .k{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;min-width:62px}
+  .rep{cursor:pointer}
+  .rep:hover{background:var(--soft)}
+  .noteform{display:flex;gap:8px;margin-top:8px}
+  pre.json{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12px;max-height:280px}
+  .modal{position:fixed;inset:3vh 3vw;z-index:20;background:var(--panel);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+  .modal .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .modal iframe{flex:1;border:0;background:#fff}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:30;font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- Вход -->
+<section id="login" class="login hidden">
+  <div class="card">
+    <div class="brand"><div class="logo">К</div><span id="brandName">Админка</span></div>
+    <p class="sub" id="loginSub">Вход для администратора</p>
+    <form id="loginForm">
+      <label for="email">Почта</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="pass">Пароль</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <button class="btn primary block" type="submit">Войти</button>
+    </form>
+    <button class="link" id="forgot" type="button">Забыли пароль?</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</section>
+
+<!-- Новый пароль (приглашение или восстановление) -->
+<section id="setpass" class="login hidden">
+  <div class="card">
+    <div class="brand"><div class="logo">К</div><span>Задайте пароль</span></div>
+    <p class="sub">Не короче 12 символов. Сохраните его в KeePassXC.</p>
+    <form id="setForm">
+      <label for="np1">Новый пароль</label>
+      <input id="np1" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="np2">Ещё раз</label>
+      <input id="np2" type="password" autocomplete="new-password" minlength="12" required>
+      <button class="btn primary block" type="submit">Сохранить и войти</button>
+    </form>
+    <div class="msg" id="setMsg"></div>
+  </div>
+</section>
+
+<!-- Нет прав -->
+<section id="denied" class="login hidden">
+  <div class="card">
+    <div class="brand"><div class="logo">К</div><span>Нет доступа</span></div>
+    <p class="sub">Эта учётная запись не входит в список администраторов.</p>
+    <button class="btn block" id="logout2" type="button">Выйти</button>
+  </div>
+</section>
+
+<!-- Приложение -->
+<section id="app" class="hidden">
+  <header class="top"><div class="in">
+    <div class="brand"><div class="logo">К</div><span>Карповка 19 · Админка</span></div>
+    <div class="sp"></div>
+    <a class="btn small" id="meshLink" target="_blank" rel="noopener">MeshCentral ↗</a>
+    <span class="who" id="who"></span>
+    <button class="btn small" id="logout" type="button">Выйти</button>
+  </div></header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Поиск: имя, IP, модель…">
+      <div class="chips" id="chips"></div>
+      <div style="flex:1"></div>
+      <button class="btn small" id="reload" type="button">Обновить</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+</section>
+
+<div id="drawerBg" class="drawer-bg hidden"></div>
+<aside id="drawer" class="drawer hidden" aria-modal="true" role="dialog"></aside>
+<div id="modalBg" class="drawer-bg hidden" style="z-index:19"></div>
+<div id="modal" class="modal hidden"><div class="hd"><strong id="modalTitle"></strong><div style="flex:1"></div><button class="btn small" id="modalPrint" type="button">Печать</button><button class="btn small" id="modalClose" type="button">Закрыть</button></div><iframe id="modalFrame" sandbox="allow-modals allow-same-origin" title="Отчёт"></iframe></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// Публичные настройки. Публичный (publishable) ключ безопасен: без входа RLS не отдаёт ни одной строки.
+const CFG = {
+  url: 'https://cvbxcurpzdfcwjwclvxr.supabase.co',
+  key: 'sb_publishable_2JtE7lnkS2YwMGhKS_IyWQ_jDKPsv1F',
+  mesh: 'https://cntrs-04:4443',   // сервер MeshCentral (пока только в офисной сети)
+  org: 'Карповка 19'
+};
+const sb = supabase.createClient(CFG.url, CFG.key);
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => d ? new Date(d).toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
+const ago = d => { if (!d) return 'нет данных'; const m = Math.round((Date.now() - new Date(d)) / 60000);
+  if (m < 2) return 'только что'; if (m < 60) return m + ' мин назад'; const h = Math.round(m / 60); if (h < 48) return h + ' ч назад'; return Math.round(h / 24) + ' дн назад'; };
+function show(id){ ['login','setpass','denied','app'].forEach(x => $('#'+x).classList.toggle('hidden', x !== id)); }
+function toast(t){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+$('#meshLink').href = CFG.mesh;
+document.title = CFG.org + ' · Админка'; $('#brandName').textContent = CFG.org;
+
+let devices = [], filter = 'all', session = null;
+
+// ——— вход ———
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#loginMsg').className = 'msg'; $('#loginMsg').textContent = 'Проверяю…';
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pass').value });
+  $('#pass').value = '';
+  if (error) { $('#loginMsg').className = 'msg err'; $('#loginMsg').textContent = 'Неверная почта или пароль.'; }
+});
+$('#forgot').addEventListener('click', async () => {
+  const email = $('#email').value.trim();
+  if (!email) { $('#loginMsg').className = 'msg err'; $('#loginMsg').textContent = 'Введите почту, потом нажмите ещё раз.'; return; }
+  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('#loginMsg').className = 'msg ok'; $('#loginMsg').textContent = 'Если такая почта есть, на неё придёт ссылка.';
+});
+$('#setForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('#np1').value, b = $('#np2').value;
+  if (a !== b) { $('#setMsg').className = 'msg err'; $('#setMsg').textContent = 'Пароли не совпадают.'; return; }
+  const { error } = await sb.auth.updateUser({ password: a });
+  $('#np1').value = $('#np2').value = '';
+  if (error) { $('#setMsg').className = 'msg err'; $('#setMsg').textContent = error.message; return; }
+  history.replaceState(null, '', location.pathname); toast('Пароль сохранён'); enter();
+});
+for (const b of ['#logout', '#logout2']) $(b).addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+
+const needsPassword = /type=(invite|recovery)/.test(location.hash);
+sb.auth.onAuthStateChange((ev, s) => {
+  session = s;
+  if (ev === 'PASSWORD_RECOVERY') { show('setpass'); return; }
+  if (ev === 'SIGNED_IN' && !needsPassword) enter();
+  if (ev === 'SIGNED_OUT') show('login');
+});
+(async () => {
+  const { data } = await sb.auth.getSession(); session = data.session;
+  if (!session) { show('login'); return; }
+  if (needsPassword) { show('setpass'); return; }
+  enter();
+})();
+
+async function enter(){
+  const { data, error } = await sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+  if (error || !data) { show('denied'); return; }
+  $('#who').textContent = session.user.email; show('app'); load();
+}
+
+// ——— список ———
+async function load(){
+  const { data, error } = await sb.from('devices').select('*').order('id');
+  if (error) { toast('Ошибка загрузки: ' + error.message); return; }
+  devices = data; render();
+}
+$('#reload').addEventListener('click', load);
+$('#q').addEventListener('input', render);
+
+const STATUS = { ok:['в порядке','ok'], warn:['требует внимания','warn'], bad:['проблема','bad'], unknown:['нет агента',''] };
+function render(){
+  const online = devices.filter(d => d.online).length;
+  const warn = devices.filter(d => d.status === 'warn' || d.status === 'bad').length;
+  const noagent = devices.filter(d => !d.mesh_node_id && d.kind === 'windows').length;
+  $('#stats').innerHTML = [
+    [devices.length, 'устройств'], [online, 'в сети'], [warn, 'требуют внимания'], [noagent, 'без агента']
+  ].map(([n, l]) => `<div class="card stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+  const chips = [['all','Все'],['online','В сети'],['warn','Внимание'],['noagent','Без агента']];
+  $('#chips').innerHTML = chips.map(([k, l]) => `<button class="chip ${filter===k?'on':''}" data-f="${k}" type="button">${l}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { filter = c.dataset.f; render(); });
+
+  const q = $('#q').value.trim().toLowerCase();
+  const list = devices.filter(d => {
+    if (filter === 'online' && !d.online) return false;
+    if (filter === 'warn' && !(d.status === 'warn' || d.status === 'bad')) return false;
+    if (filter === 'noagent' && d.mesh_node_id) return false;
+    if (!q) return true;
+    return [d.id, d.title, d.ip, d.model, d.os, d.location].some(v => (v || '').toLowerCase().includes(q));
+  });
+  if (!list.length) { $('#grid').innerHTML = '<div class="empty">Ничего не найдено</div>'; return; }
+  $('#grid').innerHTML = list.map(d => {
+    const st = STATUS[d.status] || STATUS.unknown;
+    let bar = '';
+    if (d.disk_c_total_gb && d.disk_c_free_gb != null) {
+      const used = Math.round((1 - d.disk_c_free_gb / d.disk_c_total_gb) * 100);
+      const cls = used >= 90 ? 'bad' : used >= 80 ? 'warn' : '';
+      bar = `<div class="bar"><i class="${cls}" style="width:${used}%"></i></div><div class="barl"><span>Диск C: занято ${used}%</span><span>свободно ${esc(d.disk_c_free_gb)} ГБ</span></div>`;
+    }
+    return `<button class="card dev" data-id="${esc(d.id)}" type="button">
+      <div class="h"><span class="dot ${d.online?'on':''}"></span><span class="name">${esc(d.id)}</span><span class="title">${esc(d.title || '')}</span></div>
+      <div class="meta">${esc([d.ip, d.model || d.os].filter(Boolean).join(' · ') || 'нет данных')}</div>
+      ${bar}
+      <div style="margin-top:10px;display:flex;gap:6px;align-items:center"><span class="badge ${st[1]}">${st[0]}</span><span class="who" style="margin-left:auto">${d.online ? 'в сети' : ago(d.last_seen)}</span></div>
+    </button>`;
+  }).join('');
+  $('#grid').querySelectorAll('.dev').forEach(c => c.onclick = () => openDevice(c.dataset.id));
+}
+
+// ——— карточка ———
+function meshUrl(d, view){ const id = (d.mesh_node_id || '').replace(/^node\/\/(\w*\/)?/, ''); return `${CFG.mesh}/?gotonode=${encodeURIComponent(id)}${view ? '&viewmode=' + view : ''}`; }
+function closeDrawer(){ $('#drawer').classList.add('hidden'); $('#drawerBg').classList.add('hidden'); }
+$('#drawerBg').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').classList.contains('hidden')) closeModal(); else closeDrawer(); } });
+
+async function openDevice(id){
+  const d = devices.find(x => x.id === id); if (!d) return;
+  const [ev, rp] = await Promise.all([
+    sb.from('events').select('*').eq('device_id', id).order('created_at', { ascending:false }).limit(50),
+    sb.from('reports').select('id,title,summary,created_at').eq('device_id', id).order('created_at', { ascending:false })
+  ]);
+  const rows = [['Название', d.title], ['Где стоит', d.location], ['IP', d.ip], ['Система', d.os], ['Модель', d.model], ['Процессор', d.cpu],
+    ['Память', d.ram_gb ? d.ram_gb + ' ГБ' : ''], ['Диск C:', d.disk_c_total_gb ? `${d.disk_c_free_gb ?? '?'} из ${d.disk_c_total_gb} ГБ свободно` : ''],
+    ['Агент', d.mesh_node_id ? 'установлен' : 'нет'], ['Последний раз в сети', d.online ? 'сейчас' : fmtDate(d.last_seen)], ['Данные обновлены', fmtDate(d.updated_at)]]
+    .filter(r => r[1]);
+  const info = d.info && Object.keys(d.info).length ? `<h3>Подробно</h3><pre class="json">${esc(JSON.stringify(d.info, null, 2))}</pre>` : '';
+  const remote = d.mesh_node_id
+    ? `<a class="btn primary" href="${esc(meshUrl(d, 11))}" target="_blank" rel="noopener">Удалённый рабочий стол ↗</a>
+       <a class="btn" href="${esc(meshUrl(d, 12))}" target="_blank" rel="noopener">Терминал ↗</a>
+       <a class="btn" href="${esc(meshUrl(d, 13))}" target="_blank" rel="noopener">Файлы ↗</a>`
+    : `<span class="badge">Агент не установлен — флешка QUN, папка «Установщики»</span>`;
+  $('#drawer').innerHTML = `
+    <div class="hd"><span class="dot ${d.online?'on':''}"></span><h2>${esc(d.id)}</h2><span class="who">${esc(d.title || '')}</span><div style="flex:1"></div><button class="btn small" id="dclose" type="button">✕</button></div>
+    <div class="bd">
+      <div class="actions">${remote}</div>
+      <table class="kv">${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+      <h3>Заметки</h3>
+      <textarea id="notes" rows="3">${esc(d.notes || '')}</textarea>
+      <div style="margin-top:8px"><button class="btn small" id="saveNotes" type="button">Сохранить заметки</button></div>
+      <h3>Отчёты</h3>
+      <div class="list">${(rp.data || []).map(r => `<div class="it rep" data-r="${r.id}"><span class="t">${fmtDate(r.created_at)}</span><div><strong>${esc(r.title)}</strong><div class="who">${esc(r.summary || '')}</div></div></div>`).join('') || '<div class="it who">Отчётов пока нет</div>'}</div>
+      <h3>Журнал</h3>
+      <div class="noteform"><input id="evText" placeholder="Добавить запись: что сделано"><button class="btn small" id="evAdd" type="button">Добавить</button></div>
+      <div class="list" style="margin-top:8px">${(ev.data || []).map(e => `<div class="it"><span class="t">${fmtDate(e.created_at)}</span><span class="k">${esc(e.kind || '')}</span><span>${esc(e.message)}</span></div>`).join('') || '<div class="it who">Записей нет</div>'}</div>
+      ${info}
+    </div>`;
+  $('#drawer').classList.remove('hidden'); $('#drawerBg').classList.remove('hidden');
+  $('#dclose').onclick = closeDrawer;
+  $('#saveNotes').onclick = async () => {
+    const { error } = await sb.from('devices').update({ notes: $('#notes').value, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) toast(error.message); else { d.notes = $('#notes').value; toast('Сохранено'); }
+  };
+  $('#evAdd').onclick = async () => {
+    const t = $('#evText').value.trim(); if (!t) return;
+    const { error } = await sb.from('events').insert({ device_id: id, kind: 'note', message: t });
+    if (error) toast(error.message); else openDevice(id);
+  };
+  $('#drawer').querySelectorAll('.rep').forEach(el => el.onclick = () => openReport(+el.dataset.r));
+}
+
+// ——— отчёт ———
+function closeModal(){ $('#modal').classList.add('hidden'); $('#modalBg').classList.add('hidden'); $('#modalFrame').srcdoc = ''; }
+$('#modalClose').onclick = closeModal; $('#modalBg').onclick = closeModal;
+$('#modalPrint').onclick = () => $('#modalFrame').contentWindow.print();
+async function openReport(rid){
+  const { data, error } = await sb.from('reports').select('title,html').eq('id', rid).single();
+  if (error) { toast(error.message); return; }
+  $('#modalTitle').textContent = data.title;
+  $('#modalFrame').srcdoc = data.html || '<p style="font-family:sans-serif;padding:20px">Пустой отчёт</p>';
+  $('#modal').classList.remove('hidden'); $('#modalBg').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
